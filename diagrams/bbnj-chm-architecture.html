@@ -1,0 +1,476 @@
+<title>BBNJ CHM 全球联邦分布式海洋数据平台架构</title>
+<meta name="description" content="BBNJ CHM 全球联邦分布式海洋数据平台架构图 — 借鉴 CMIP / ESGF 联邦数据架构" />
+<style>
+  :root {
+    --ink: #0a2540;
+    --ink-soft: #3c556c;
+    --canvas: #eef3f2;
+    --paper: #ffffff;
+    --line: rgba(10, 37, 64, 0.14);
+    --rail-a: #bfe0ea;
+    --rail-b: #0a2540;
+
+    --l1: #1e6fa6; --l1-tint: #eaf3fa; --l1-tint-strong: #dbebf6;
+    --l2: #0e7c7b; --l2-tint: #e9f6f5; --l2-tint-strong: #d7eeed;
+    --l3: #2f8f5b; --l3-tint: #edf7f0; --l3-tint-strong: #ddf0e4;
+    --l4: #a97a2e; --l4-tint: #fbf3e6; --l4-tint-strong: #f6e8cf;
+
+    --chip-bg: #ffffff;
+    --shadow: 0 1px 2px rgba(10, 37, 64, 0.06), 0 8px 24px -14px rgba(10, 37, 64, 0.22);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e7eef0;
+      --ink-soft: #a9bac6;
+      --canvas: #0a141c;
+      --paper: #0f1c26;
+      --line: rgba(231, 238, 240, 0.14);
+      --rail-a: #2a5f77;
+      --rail-b: #060d13;
+
+      --l1: #5aa8d6; --l1-tint: #12222f; --l1-tint-strong: #182c3c;
+      --l2: #3fc2bd; --l2-tint: #0f2422; --l2-tint-strong: #143330;
+      --l3: #6ac48c; --l3-tint: #10241a; --l3-tint-strong: #143322;
+      --l4: #d6a856; --l4-tint: #241d10; --l4-tint-strong: #332913;
+
+      --chip-bg: #142330;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -16px rgba(0, 0, 0, 0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e7eef0; --ink-soft: #a9bac6; --canvas: #0a141c; --paper: #0f1c26;
+    --line: rgba(231, 238, 240, 0.14); --rail-a: #2a5f77; --rail-b: #060d13;
+    --l1: #5aa8d6; --l1-tint: #12222f; --l1-tint-strong: #182c3c;
+    --l2: #3fc2bd; --l2-tint: #0f2422; --l2-tint-strong: #143330;
+    --l3: #6ac48c; --l3-tint: #10241a; --l3-tint-strong: #143322;
+    --l4: #d6a856; --l4-tint: #241d10; --l4-tint-strong: #332913;
+    --chip-bg: #142330; --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -16px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"] {
+    --ink: #0a2540; --ink-soft: #3c556c; --canvas: #eef3f2; --paper: #ffffff;
+    --line: rgba(10, 37, 64, 0.14); --rail-a: #bfe0ea; --rail-b: #0a2540;
+    --l1: #1e6fa6; --l1-tint: #eaf3fa; --l1-tint-strong: #dbebf6;
+    --l2: #0e7c7b; --l2-tint: #e9f6f5; --l2-tint-strong: #d7eeed;
+    --l3: #2f8f5b; --l3-tint: #edf7f0; --l3-tint-strong: #ddf0e4;
+    --l4: #a97a2e; --l4-tint: #fbf3e6; --l4-tint-strong: #f6e8cf;
+    --chip-bg: #ffffff; --shadow: 0 1px 2px rgba(10,37,64,.06), 0 8px 24px -14px rgba(10,37,64,.22);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+  }
+
+  .stage {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 56px 32px 72px;
+  }
+
+  header.page-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--l2);
+    font-weight: 600;
+  }
+  h1 {
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.25;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin: 0;
+  }
+  .subtitle .mono { font-size: 14px; }
+
+  /* ---- diagram shell: depth rail + strata ---- */
+  .diagram {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .rail {
+    position: relative;
+  }
+  .rail svg { position: sticky; top: 24px; display: block; height: calc(100% - 0px); width: 40px; }
+
+  .strata {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .connector {
+    display: flex;
+    justify-content: center;
+    padding: 6px 0;
+  }
+  .connector svg { display: block; }
+
+  .layer {
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .layer-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 16px 24px;
+    color: #fff;
+  }
+  .layer[data-level="1"] .layer-head { background: linear-gradient(135deg, var(--l1), color-mix(in srgb, var(--l1) 78%, #04263c)); }
+  .layer[data-level="2"] .layer-head { background: linear-gradient(135deg, var(--l2), color-mix(in srgb, var(--l2) 78%, #032f2c)); }
+  .layer[data-level="3"] .layer-head { background: linear-gradient(135deg, var(--l3), color-mix(in srgb, var(--l3) 78%, #0d3320)); }
+  .layer[data-level="4"] .layer-head { background: linear-gradient(135deg, var(--l4), color-mix(in srgb, var(--l4) 78%, #3a2708)); }
+
+  .layer-index {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+  .layer-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .layer-caption {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.8;
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .layer-body {
+    padding: 20px 24px 24px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .chip {
+    background: var(--chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+    box-shadow: 0 1px 0 rgba(10,37,64,0.03);
+  }
+  .layer[data-level="1"] .chip { border-color: color-mix(in srgb, var(--l1) 40%, var(--line)); background: var(--l1-tint); }
+  .layer[data-level="2"] .chip { border-color: color-mix(in srgb, var(--l2) 40%, var(--line)); background: var(--l2-tint); }
+  .layer[data-level="4"] .chip { border-color: color-mix(in srgb, var(--l4) 40%, var(--line)); background: var(--l4-tint); }
+
+  .chip[contenteditable="true"]:focus,
+  .node-name[contenteditable="true"]:focus,
+  .layer-title[contenteditable="true"]:focus,
+  h1[contenteditable="true"]:focus,
+  .subtitle[contenteditable="true"]:focus {
+    outline: 2px solid var(--l2);
+    outline-offset: 2px;
+    background: var(--chip-bg);
+  }
+
+  /* layer 3: node clusters */
+  .node-clusters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .node-cluster {
+    display: flex;
+    align-items: stretch;
+    border: 1.5px dashed color-mix(in srgb, var(--l3) 55%, var(--line));
+    border-radius: 14px;
+    padding: 10px;
+    gap: 10px;
+    background: var(--l3-tint);
+    flex: 1 1 420px;
+  }
+  .node-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--l3) 50%, var(--line));
+    min-width: 150px;
+  }
+  .node-data {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: center;
+  }
+  .data-chip {
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--l3) 45%, var(--line));
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    text-align: center;
+    min-width: 78px;
+  }
+  .data-chip .abbr { font-weight: 700; font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace; letter-spacing: 0.02em; display: block; }
+  .data-chip .full { display: block; font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+
+  .legend {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .legend b { color: var(--ink); font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace; }
+
+  .toolbar {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+  }
+  .toolbar button {
+    font: inherit;
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .toolbar button[aria-pressed="true"] {
+    background: var(--l2);
+    border-color: var(--l2);
+    color: #fff;
+  }
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 26px;
+  }
+
+  @media (max-width: 720px) {
+    .diagram { grid-template-columns: 22px 1fr; }
+    .layer-head { flex-wrap: wrap; padding: 14px 16px; }
+    .layer-body { padding: 16px; }
+    .layer-caption { margin-left: 0; }
+  }
+
+  @media print {
+    .toolbar, .hint { display: none; }
+    body { background: #fff; }
+    .stage { padding: 0; max-width: none; }
+  }
+</style>
+
+<div class="stage">
+  <header class="page-head">
+    <div class="eyebrow">Clearing-House Mechanism &middot; 联邦分布式数据架构</div>
+    <h1 contenteditable="true" spellcheck="false">BBNJ CHM 全球联邦分布式海洋数据平台架构</h1>
+    <p class="subtitle" contenteditable="true" spellcheck="false">借鉴 <span class="mono">CMIP / ESGF</span> 联邦数据架构 &middot; 国家管辖范围以外区域海洋生物多样性协定</p>
+  </header>
+
+  <div class="diagram">
+    <div class="rail" aria-hidden="true">
+      <svg viewBox="0 0 40 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="depthGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--rail-a)" />
+            <stop offset="100%" stop-color="var(--rail-b)" />
+          </linearGradient>
+        </defs>
+        <rect x="16" y="0" width="4" height="900" rx="2" fill="url(#depthGrad)" />
+        <g fill="var(--ink-soft)" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">
+          <circle cx="18" cy="60" r="4" fill="var(--l1)" />
+          <circle cx="18" cy="330" r="4" fill="var(--l2)" />
+          <circle cx="18" cy="580" r="4" fill="var(--l3)" />
+          <circle cx="18" cy="820" r="4" fill="var(--l4)" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="strata">
+      <!-- Layer 1 -->
+      <section class="layer" data-level="1">
+        <div class="layer-head">
+          <span class="layer-index">L1</span>
+          <span class="layer-title" contenteditable="true" spellcheck="false">外部访问主体层</span>
+          <span class="layer-caption">EXTERNAL ACCESS ACTORS</span>
+        </div>
+        <div class="layer-body">
+          <div class="chip-row">
+            <div class="chip" contenteditable="true" spellcheck="false">各国政府履约机构</div>
+            <div class="chip" contenteditable="true" spellcheck="false">海洋科研院所</div>
+            <div class="chip" contenteditable="true" spellcheck="false">海洋开发企业</div>
+            <div class="chip" contenteditable="true" spellcheck="false">土著传统知识持有者</div>
+            <div class="chip" contenteditable="true" spellcheck="false">国际海洋组织</div>
+            <div class="chip" contenteditable="true" spellcheck="false">公众 / NGO</div>
+            <div class="chip" contenteditable="true" spellcheck="false">OBIS / GBIF 外部海洋数据对接系统</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="connector" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28">
+          <path d="M14 2 V20 M6 14 L14 22 L22 14" fill="none" stroke="var(--ink-soft)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <!-- Layer 2 -->
+      <section class="layer" data-level="2">
+        <div class="layer-head">
+          <span class="layer-index">L2</span>
+          <span class="layer-title" contenteditable="true" spellcheck="false">中央 CHM 联邦核心枢纽（全局管控中心）</span>
+          <span class="layer-caption">FEDERATION CORE HUB</span>
+        </div>
+        <div class="layer-body">
+          <div class="chip-row">
+            <div class="chip" contenteditable="true" spellcheck="false">统一门户检索服务</div>
+            <div class="chip" contenteditable="true" spellcheck="false">全局元数据索引中心</div>
+            <div class="chip" contenteditable="true" spellcheck="false">联邦统一身份认证 IAM</div>
+            <div class="chip" contenteditable="true" spellcheck="false">BBNJ 条约履约流程引擎</div>
+            <div class="chip" contenteditable="true" spellcheck="false">合规审计追溯中心</div>
+            <div class="chip" contenteditable="true" spellcheck="false">跨节点 API 网关</div>
+            <div class="chip" contenteditable="true" spellcheck="false">联邦节点注册监控</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="connector" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28">
+          <path d="M14 2 V20 M6 14 L14 22 L22 14" fill="none" stroke="var(--ink-soft)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <!-- Layer 3 -->
+      <section class="layer" data-level="3">
+        <div class="layer-head">
+          <span class="layer-index">L3</span>
+          <span class="layer-title" contenteditable="true" spellcheck="false">分布式属地自治节点集群</span>
+          <span class="layer-caption">DISTRIBUTED SOVEREIGN NODES</span>
+        </div>
+        <div class="layer-body">
+          <div class="node-clusters">
+            <div class="node-cluster">
+              <div class="node-name" contenteditable="true" spellcheck="false">国家官方<br />主权节点</div>
+              <div class="node-data">
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">MGR 数据</span><span class="full">海洋遗传资源</span></div>
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">ABMT 数据</span><span class="full">区域管理工具</span></div>
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">EIA 数据</span><span class="full">环境影响评估</span></div>
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">CB&amp;TT 数据</span><span class="full">能力建设与技术转让</span></div>
+              </div>
+            </div>
+            <div class="node-cluster">
+              <div class="node-name" contenteditable="true" spellcheck="false">区域海洋<br />组织节点</div>
+              <div class="node-data">
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">MGR 数据</span><span class="full">海洋遗传资源</span></div>
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">ABMT 数据</span><span class="full">区域管理工具</span></div>
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">EIA 数据</span><span class="full">环境影响评估</span></div>
+                <div class="data-chip"><span class="abbr" contenteditable="true" spellcheck="false">CB&amp;TT 数据</span><span class="full">能力建设与技术转让</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="legend">
+            <span><b>MGR</b> Marine Genetic Resources</span>
+            <span><b>ABMT</b> Area-Based Management Tools</span>
+            <span><b>EIA</b> Environmental Impact Assessment</span>
+            <span><b>CB&amp;TT</b> Capacity Building &amp; Transfer of Technology</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="connector" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28">
+          <path d="M14 2 V20 M6 14 L14 22 L22 14" fill="none" stroke="var(--ink-soft)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <!-- Layer 4 -->
+      <section class="layer" data-level="4">
+        <div class="layer-head">
+          <span class="layer-index">L4</span>
+          <span class="layer-title" contenteditable="true" spellcheck="false">节点本地异构数据底座</span>
+          <span class="layer-caption">LOCAL HETEROGENEOUS DATA FOUNDATION</span>
+        </div>
+        <div class="layer-body">
+          <div class="chip-row">
+            <div class="chip" contenteditable="true" spellcheck="false">结构化数据库</div>
+            <div class="chip" contenteditable="true" spellcheck="false">OGC 地理空间库</div>
+            <div class="chip" contenteditable="true" spellcheck="false">文档对象存储</div>
+            <div class="chip" contenteditable="true" spellcheck="false">海洋生物标准库</div>
+            <div class="chip" contenteditable="true" spellcheck="false">物种遗传资源知识图谱</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="hint">点击任意文字即可直接编辑 &middot; 关闭编辑后按 <span class="mono">Ctrl/Cmd + P</span> 可导出为高清 PDF 或图片</p>
+</div>
+
+<div class="toolbar">
+  <button id="editToggle" type="button" aria-pressed="false">开启编辑</button>
+</div>
+
+<script>
+  var btn = document.getElementById('editToggle');
+  var editableSelector = '[contenteditable]';
+  var editing = false;
+  function setEditing(on) {
+    editing = on;
+    document.querySelectorAll(editableSelector).forEach(function (el) {
+      el.setAttribute('contenteditable', on ? 'true' : 'false');
+    });
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? '完成编辑' : '开启编辑';
+  }
+  setEditing(false);
+  btn.addEventListener('click', function () { setEditing(!editing); });
+</script>
